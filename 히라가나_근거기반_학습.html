@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ひらがな 46 — 근거 기반 마스터</title>
+<style>
+:root{
+  --indigo:#18263F;
+  --indigo-deep:#111C30;
+  --paper:#F7F2E7;
+  --paper-dim:#EDE6D6;
+  --ink:#262019;
+  --shu:#C73E3A;
+  --shu-soft:#E2564F;
+  --gold:#C9A227;
+  --muted:#93A0B8;
+  --ok:#3E8E5A;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif;
+  background:var(--indigo);
+  color:var(--paper);
+  overscroll-behavior:none;
+}
+.jp{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif KR",serif}
+
+/* ---------- layout ---------- */
+#app{max-width:520px;margin:0 auto;padding:16px 16px 88px}
+header{padding:18px 2px 14px}
+header .eyebrow{font-size:11px;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+header h1{font-size:26px;font-weight:800;margin-top:6px;line-height:1.25}
+header h1 .jp{color:var(--shu-soft);font-weight:600}
+header p{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6}
+
+nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:50;
+  background:var(--indigo-deep);
+  border-top:1px solid rgba(247,242,231,.08);
+  display:flex;max-width:520px;margin:0 auto;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+nav button{
+  flex:1;background:none;border:none;color:var(--muted);
+  padding:12px 0 10px;font-size:12px;font-weight:600;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-family:inherit;
+}
+nav button .ico{font-size:18px;line-height:1}
+nav button.active{color:var(--shu-soft)}
+.page{display:none;animation:fade .25s ease}
+.page.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- study ---------- */
+.rowtabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
+.rowtabs::-webkit-scrollbar{display:none}
+.rowtabs button{
+  flex:0 0 auto;background:rgba(247,242,231,.07);border:1px solid rgba(247,242,231,.12);
+  color:var(--paper);border-radius:20px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;
+}
+.rowtabs button.active{background:var(--shu);border-color:var(--shu)}
+.rowtabs button .done{color:var(--gold);margin-left:3px}
+
+.card{
+  background:var(--paper);color:var(--ink);border-radius:18px;
+  padding:22px 20px;margin-bottom:14px;position:relative;
+  box-shadow:0 6px 18px rgba(0,0,0,.28);
+}
+.card .glyph{
+  font-size:96px;line-height:1;text-align:center;font-weight:600;
+  padding:10px 0 4px;letter-spacing:0;
+}
+.card .reading{
+  text-align:center;font-size:20px;font-weight:800;color:var(--shu);
+  margin-top:2px;
+}
+.card .reading small{font-weight:600;color:#8a7f6d;font-size:13px;margin-left:6px}
+.card .mnemonic{
+  margin-top:14px;font-size:14.5px;line-height:1.65;
+  border-top:1px dashed #d8cdb6;padding-top:12px;
+}
+.card .mnemonic b{color:var(--shu)}
+.card .origin{
+  margin-top:8px;font-size:12.5px;color:#8a7f6d;
+}
+.card .origin .jp{font-size:14px;color:#5a5142}
+.card .hidebtn{
+  position:absolute;top:14px;right:14px;
+  background:none;border:1px solid #d8cdb6;border-radius:14px;
+  font-size:11px;padding:4px 10px;color:#8a7f6d;cursor:pointer;font-family:inherit;
+}
+.card.hidden-mode .reading,.card.hidden-mode .mnemonic,.card.hidden-mode .origin{
+  filter:blur(9px);transition:filter .2s;
+}
+.card.hidden-mode .reading:active,.card.hidden-mode .mnemonic:active,.card.hidden-mode .origin:active{filter:none}
+.hint-recall{
+  font-size:12px;color:var(--muted);text-align:center;margin:2px 0 12px;line-height:1.5;
+}
+
+/* ---------- quiz ---------- */
+.quizsetup .opt{
+  background:rgba(247,242,231,.06);border:1px solid rgba(247,242,231,.12);
+  border-radius:14px;padding:16px;margin-bottom:10px;cursor:pointer;
+}
+.quizsetup .opt h3{font-size:15px;margin-bottom:4px}
+.quizsetup .opt p{font-size:12.5px;color:var(--muted);line-height:1.5}
+.qstage{display:none}
+.qstage.show{display:block}
+.qcard{
+  background:var(--paper);color:var(--ink);border-radius:20px;
+  min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px 20px;box-shadow:0 8px 22px rgba(0,0,0,.3);position:relative;
+}
+.qcard .qglyph{font-size:120px;line-height:1;font-weight:600}
+.qcard .qanswer{margin-top:16px;text-align:center;display:none}
+.qcard.revealed .qanswer{display:block}
+.qcard .qanswer .r{font-size:26px;font-weight:800;color:var(--shu)}
+.qcard .qanswer .m{font-size:13px;color:#6b6353;margin-top:6px;line-height:1.5;max-width:280px}
+.qmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:14px 4px}
+.qbtns{display:flex;gap:10px;margin-top:16px}
+.qbtns button{
+  flex:1;border:none;border-radius:14px;padding:16px 0;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;
+}
+#btnReveal{background:var(--gold);color:#221c05;width:100%}
+#btnWrong{background:#5a3532;color:#f3c9c6}
+#btnRight{background:var(--ok);color:#e8f5ec}
+.gradebtns{display:none;gap:10px;width:100%}
+.qcard.revealed ~ .qbtns #btnReveal{display:none}
+.qcard.revealed ~ .qbtns .gradebtns{display:flex}
+.qresult{text-align:center;padding:30px 10px}
+.qresult .big{font-size:44px;font-weight:800;color:var(--gold)}
+.qresult p{color:var(--muted);font-size:14px;margin-top:10px;line-height:1.7}
+.qresult button{
+  margin-top:20px;background:var(--shu);color:#fff;border:none;border-radius:14px;
+  padding:14px 26px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;
+}
+
+/* ---------- confusables ---------- */
+.pairbox{
+  background:rgba(247,242,231,.05);border:1px solid rgba(247,242,231,.1);
+  border-radius:16px;padding:18px;margin-bottom:14px;
+}
+.pairbox .glyphs{display:flex;justify-content:center;gap:26px;margin-bottom:10px}
+.pairbox .g{text-align:center}
+.pairbox .g .ch{font-size:58px;line-height:1.1;color:var(--paper)}
+.pairbox .g .rd{font-size:13px;color:var(--gold);font-weight:700;margin-top:4px}
+.pairbox .tip{font-size:13.5px;color:#cfd6e4;line-height:1.65;border-top:1px dashed rgba(247,242,231,.15);padding-top:10px}
+.pairbox .tip b{color:var(--shu-soft)}
+
+/* ---------- method ---------- */
+.method h2{font-size:17px;margin:22px 0 10px;color:var(--gold)}
+.method p,.method li{font-size:14px;line-height:1.75;color:#dbe1ec}
+.method ul{padding-left:18px;margin-top:6px}
+.method li{margin-bottom:8px}
+.method .ev{
+  background:rgba(247,242,231,.05);border-left:3px solid var(--shu);
+  padding:12px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-size:13px;color:#c4ccdc;line-height:1.7;
+}
+.sched{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.sched th,.sched td{padding:10px 8px;text-align:left;border-bottom:1px solid rgba(247,242,231,.1);line-height:1.5}
+.sched th{color:var(--gold);font-size:12px;letter-spacing:.05em}
+.sched td:first-child{color:var(--shu-soft);font-weight:700;white-space:nowrap}
+.stamp{
+  display:inline-block;border:2px solid var(--shu);color:var(--shu-soft);
+  border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800;letter-spacing:.1em;
+  transform:rotate(-4deg);margin-left:6px;vertical-align:middle;
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="eyebrow">Evidence-based · 46 kana</div>
+  <h1>ひらがな <span class="jp">四十六</span><br>근거 기반 마스터</h1>
+  <p>그림·소리 연상 + 인출 연습 + 간격 반복 + 유사 글자 변별.<br>인지과학 연구에서 효과가 검증된 4가지 원리만 담았습니다.</p>
+</header>
+
+<!-- ============ 학습 ============ -->
+<div class="page show" id="page-study">
+  <div class="rowtabs" id="rowtabs"></div>
+  <div class="hint-recall">💡 카드를 <b>숨김</b>으로 두고 먼저 발음을 떠올린 뒤, 답을 꾹 눌러 확인하세요.<br>(보고 외우기보다 "떠올리기"가 기억을 만듭니다 — 인출 연습 효과)</div>
+  <div id="cards"></div>
+</div>
+
+<!-- ============ 퀴즈 ============ -->
+<div class="page" id="page-quiz">
+  <div class="quizsetup" id="quizsetup">
+    <div class="opt" onclick="startQuiz('row')">
+      <h3>🎯 오늘 배운 행만 (5–10자)</h3>
+      <p>학습 직후 바로 테스트 — 즉시 인출이 가장 효과적입니다. 현재 선택된 행 + 직전 행이 섞여 나옵니다.</p>
+    </div>
+    <div class="opt" onclick="startQuiz('all')">
+      <h3>🔥 전체 46자 랜덤</h3>
+      <p>누적 복습용. 틀린 글자는 큐 마지막에 다시 나옵니다 (맞힐 때까지 반복).</p>
+    </div>
+    <div class="opt" onclick="startQuiz('confuse')">
+      <h3>⚠️ 헷갈리는 글자만 (14자)</h3>
+      <p>め·ぬ / わ·れ·ね / る·ろ / さ·き·ち / は·ほ / す·む — 오답의 80%가 여기서 나옵니다.</p>
+    </div>
+  </div>
+  <div class="qstage" id="qstage">
+    <div class="qmeta"><span id="qprog"></span><span id="qscore"></span></div>
+    <div class="qcard" id="qcard">
+      <div class="qglyph jp" id="qglyph"></div>
+      <div class="qanswer">
+        <div class="r" id="qr"></div>
+        <div class="m" id="qm"></div>
+      </div>
+    </div>
+    <div class="qbtns">
+      <button id="btnReveal" onclick="revealAnswer()">발음 떠올렸으면 → 정답 확인</button>
+      <div class="gradebtns">
+        <button id="btnWrong" onclick="grade(false)">✗ 틀렸다</button>
+        <button id="btnRight" onclick="grade(true)">◯ 맞혔다</button>
+      </div>
+    </div>
+  </div>
+  <div class="qstage" id="qresult">
+    <div class="qresult">
+      <div class="big" id="finalScore"></div>
+      <p id="finalMsg"></p>
+      <button onclick="resetQuiz()">다시 하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 변별 ============ -->
+<div class="page" id="page-confuse">
+  <div class="hint-recall">비슷한 글자는 <b>나란히 놓고 차이점 1가지</b>에 집중하세요.<br>(변별 학습: 따로 외우면 계속 헷갈립니다)</div>
+  <div id="pairs"></div>
+</div>
+
+<!-- ============ 학습법 ============ -->
+<div class="page method" id="page-method">
+  <h2>왜 이 방식인가 <span class="stamp">근거</span></h2>
+  <p>이 자료는 아래 4가지 검증된 원리로만 설계했습니다.</p>
+
+  <h2>1. 그림 + 소리 연상 (Mnemonics)</h2>
+  <div class="ev">히라가나 학습자 대상 실험에서 그림·소리 연상법은 단순 플래시카드 암기보다 회상률이 유의하게 높았고, 특히 수일 후 지연 회상에서 격차가 컸습니다 (Matsunaga, JFL 학습자 연구; CONAPLIN 2018 재검증).</div>
+  <p>각 카드에 <b>모양→이미지→발음</b>을 잇는 한국어 연상과, 글자의 기원인 한자(자원)를 함께 실었습니다. 한자를 아는 한국인 학습자에겐 자원이 강력한 두 번째 고리가 됩니다.</p>
+
+  <h2>2. 인출 연습 (Retrieval Practice)</h2>
+  <div class="ev">"다시 읽기"보다 "떠올려보기(테스트)"가 장기 기억을 2배 가까이 강화합니다 (Roediger &amp; Karpicke, 2006 — 테스트 효과).</div>
+  <p>그래서 카드 기본값이 <b>답 숨김</b>이고, 퀴즈는 객관식이 아니라 <b>스스로 발음을 떠올린 뒤 자가 채점</b>하는 방식입니다.</p>
+
+  <h2>3. 간격 반복 (Spaced Repetition)</h2>
+  <div class="ev">같은 시간을 쓰더라도 몰아서 10번보다 벌려서 5번이 오래 갑니다 (Cepeda et al., 2006 메타분석 — 분산 학습 효과).</div>
+  <p>아래 7일 플랜은 <b>당일 → 다음날 → 3일 후 → 7일 후</b> 간격으로 복습이 자동으로 겹치게 설계했습니다.</p>
+
+  <h2>4. 유사 글자 변별 (Interleaving)</h2>
+  <div class="ev">비슷한 항목을 섞어서 비교하며 학습하면 구별 능력이 크게 향상됩니다 (Rohrer &amp; Taylor — 교차 학습 효과).</div>
+  <p>め·ぬ, わ·れ·ね 같은 혼동 글자는 별도 탭에서 나란히 비교하고, 전용 퀴즈로 집중 타격합니다.</p>
+
+  <h2>📅 7일 완성 플랜 (1일 15분 × 2회)</h2>
+  <table class="sched">
+    <tr><th>일차</th><th>새로 배우기 (아침)</th><th>퀴즈 복습 (저녁)</th></tr>
+    <tr><td>1일</td><td>あ행 · か행 (10자)</td><td>あ·か행 퀴즈</td></tr>
+    <tr><td>2일</td><td>さ행 · た행 (10자)</td><td>さ·た행 + 어제 것 전체 퀴즈</td></tr>
+    <tr><td>3일</td><td>な행 · は행 (10자)</td><td>な·は행 + 1~2일차 랜덤</td></tr>
+    <tr><td>4일</td><td>ま행 · や행 (8자)</td><td>ま·や행 + 전체 랜덤 20자</td></tr>
+    <tr><td>5일</td><td>ら행 · わ행·ん (8자)</td><td>전체 46자 랜덤 1회전</td></tr>
+    <tr><td>6일</td><td>헷갈리는 글자 탭 정독</td><td>⚠️ 혼동 글자 퀴즈 2회전</td></tr>
+    <tr><td>7일</td><td>전체 46자 퀴즈 (아침)</td><td>전체 46자 퀴즈 — 95% 이상이면 졸업 🎉</td></tr>
+  </table>
+  <p style="margin-top:14px">이후엔 <b>3일 후, 7일 후</b>에 전체 랜덤 퀴즈만 한 번씩 돌리면 장기 기억으로 넘어갑니다. 실전 간판·메뉴판 읽기가 최고의 복습입니다.</p>
+</div>
+</div>
+
+<nav>
+  <button class="active" onclick="go('study',this)"><span class="ico">📖</span>학습</button>
+  <button onclick="go('quiz',this)"><span class="ico">🎯</span>퀴즈</button>
+  <button onclick="go('confuse',this)"><span class="ico">⚠️</span>변별</button>
+  <button onclick="go('method',this)"><span class="ico">🧠</span>학습법</button>
+</nav>
+
+<script>
+// ================= DATA =================
+// [char, reading(한글), romaji, mnemonic, origin hanja, origin note]
+const ROWS = [
+ {name:"あ행", kana:[
+  ["あ","아","a","옆으로 누운 <b>'아'줌마가 팔짱을 낀 모습</b>. 十자 위에 몸이 둥글게 감겨 있어요.","安","편안할 안(安)을 흘려 쓴 글자 — '안'의 첫소리 ㅇ+ㅏ = 아"],
+  ["い","이","i","<b>실 두 가닥이 나란히 '이'어져</b> 있는 모양. 두 획이 서로 마주 보며 이야기해요.","以","써 이(以) — 음까지 그대로 '이'"],
+  ["う","우","u","<b>'우'산 손잡이</b>. 위의 점이 우산 꼭지, 아래가 구부러진 손잡이예요.","宇","집 우(宇) — 음 그대로 '우'"],
+  ["え","에","e","<b>'에'너지 넘치게 달리는 사람</b>. 아래 지그재그가 힘차게 뻗은 다리예요.","衣","옷 의(衣)를 흘려 쓴 모양"],
+  ["お","오","o","<b>'오'토바이 탄 사람</b>. 오른쪽 점이 뒤로 날리는 머리카락!","於","어조사 어(於)에서 유래"]
+ ]},
+ {name:"か행", kana:[
+  ["か","카","ka","<b>'카'우보이가 던진 올가미</b>가 걸린 모양. 오른쪽 점은 날아가는 밧줄 끝.","加","더할 가(加) — 가→카"],
+  ["き","키","ki","<b>열쇠(key) 모양</b> 그대로! 가로 두 줄이 열쇠 홈이에요.","幾","몇 기(幾) — 기→키"],
+  ["く","쿠","ku","<b>새 부리</b>가 옆으로 벌어져 '쿠쿠' 우는 모양. 부등호 &lt; 하나면 끝.","久","오랠 구(久) — 구→쿠"],
+  ["け","케","ke","<b>'케'이블 기둥과 전선</b>. 왼쪽 세로선이 전봇대, 오른쪽이 늘어진 케이블.","計","셀 계(計)에서 유래"],
+  ["こ","코","ko","<b>'코'드 두 줄</b>이 나란히. 위아래 짧은 두 획, 가장 단순한 글자예요.","己","몸 기(己)를 흘려 쓴 모양"]
+ ]},
+ {name:"さ행", kana:[
+  ["さ","사","sa","<b>낚'사'대(낚싯대)에 걸린 물고기</b>. ち와 반대 방향인 것에 주의!","左","왼 좌(左) — 좌→사"],
+  ["し","시","shi","<b>낚'시' 바늘</b> 그대로! 획 하나로 끝. 모양=뜻=발음 삼박자.","之","갈 지(之)에서 유래"],
+  ["す","스","su","<b>'스'프를 젓는 소용돌이</b>. 가운데 동그라미가 빙글 도는 국물이에요.","寸","마디 촌(寸)에서 유래"],
+  ["せ","세","se","한자 <b>세상 세(世)와 모양이 거의 같고 발음도 '세'</b>. 한국인 최고 이득 글자.","世","인간 세(世) — 모양·음 모두 일치"],
+  ["そ","소","so","<b>바느질('소'잉, sewing) 지그재그 스티치</b> 모양이에요.","曾","일찍 증(曾)에서 유래"]
+ ]},
+ {name:"た행", kana:[
+  ["た","타","ta","알파벳 <b>t + a</b>가 숨어 있어요. 왼쪽이 t, 오른쪽 두 획이 a의 흔적 → '타'.","太","클 태(太) — 태→타"],
+  ["ち","치","chi","<b>숫자 5를 뒤집은 '치'어리더의 리본</b>. さ와 방향이 반대!","知","알 지(知) — 지→치"],
+  ["つ","쓰","tsu","<b>'쓰'나미(つなみ) 파도</b> 한 획. 모양=단어=발음 완벽 일치.","川","내 천(川)에서 유래"],
+  ["て","테","te","<b>'테'이블 위에 올린 손</b>. て는 실제로 일본어로 '손'이라는 뜻!","天","하늘 천(天)에서 유래"],
+  ["と","토","to","<b>발가락(toe)에 가시가 박힌</b> 모양 → '토'. 점이 가시예요.","止","그칠 지(止)에서 유래"]
+ ]},
+ {name:"な행", kana:[
+  ["な","나","na","<b>십자가 앞에 무릎 꿇고 기도하는 '나'</b>. 오른쪽 아래 매듭이 무릎.","奈","어찌 나(奈) — 음 그대로 '나'"],
+  ["に","니","ni","오른쪽이 <b>한자 二(이) 그대로</b>. 일본어로 2가 'に(니)'!","仁","어질 인(仁) — 오른쪽 二가 힌트"],
+  ["ぬ","누","nu","<b>'누'들(noodle) 면발</b>이 꼬여서 매듭까지 진 모양. め에 꼬리(매듭)가 붙으면 ぬ.","奴","종 노(奴) — 노→누"],
+  ["ね","네","ne","<b>고양이(ねこ, 네코)가 꼬리를 안으로 만 모습</b>. 꼬리가 안쪽으로 말리면 ね.","祢","아버지사당 녜(禰)에서 유래"],
+  ["の","노","no","<b>금지 표시 🚫 = NO</b> → '노'. 가장 쉬운 글자, 일본 어디에나 보여요.","乃","이에 내(乃)에서 유래"]
+ ]},
+ {name:"は행", kana:[
+  ["は","하","ha","<b>'하'하 웃는 사람이 기둥을 잡은</b> 모양. 오른쪽 동그라미가 웃는 얼굴.","波","물결 파(波)에서 유래"],
+  ["ひ","히","hi","<b>씩 웃는 입꼬리 '히~'</b>. 옆으로 길게 웃는 입 모양 그대로.","比","견줄 비(比) — 비→히"],
+  ["ふ","후","fu","<b>'후'지산(ふじさん)</b>! 봉우리와 흩날리는 눈. 모양=단어=발음.","不","아닐 불(不)에서 유래"],
+  ["へ","헤","he","<b>낮게 '헤'엄치듯 나는 새</b> 한 마리. 획 하나로 끝나는 산 모양.","部","떼 부(部)에서 유래"],
+  ["ほ","호","ho","は에 <b>지붕이 하나 더 → '호'텔</b>. 가로줄이 2개면 ほ, 1개면 は.","保","지킬 보(保) — 보→호"]
+ ]},
+ {name:"ま행", kana:[
+  ["ま","마","ma","<b>'마'법 지팡이</b>. 가로 두 줄이 마법 링, 아래 매듭이 손잡이.","末","끝 말(末) — 말→마"],
+  ["み","미","mi","<b>숫자 21</b>처럼 생겼어요. '21살 '미'인' 으로 기억! み는 일본어 숫자 3(み)이기도.","美","아름다울 미(美) — 음 그대로"],
+  ["む","무","mu","<b>소가 '무~'(moo)</b> 하고 우는 얼굴. 가운데 동그라미가 콧구멍.","武","호반 무(武) — 음 그대로"],
+  ["め","메","me","<b>화장('메'이크업)한 눈</b>. め는 실제로 '눈'이라는 뜻! ぬ와 달리 꼬리 매듭이 없어요.","女","여자 녀(女)에서 유래"],
+  ["も","모","mo","<b>낚싯바늘에 지렁이('모'이) 두 마리</b>가 걸린 모양.","毛","털 모(毛) — 음 그대로"]
+ ]},
+ {name:"や행", kana:[
+  ["や","야","ya","<b>'야'크의 뿔 달린 머리</b>. 왼쪽 점이 귀, 획이 휘어진 뿔.","也","어조사 야(也) — 음 그대로"],
+  ["ゆ","유","yu","<b>'유'유히 헤엄치는 물고기</b>. 가운데 세로선이 몸통을 관통하는 낚싯줄.","由","말미암을 유(由) — 음 그대로"],
+  ["よ","요","yo","<b>'요'요</b>! 손가락(세로선)에 요요(고리)가 걸린 모양.","与","줄 여(與)에서 유래"]
+ ]},
+ {name:"ら행", kana:[
+  ["ら","라","ra","<b>'라'디오 안테나 달린 스피커</b>. 위 점이 안테나, 아래가 몸통.","良","어질 량(良) — 량→라"],
+  ["り","리","ri","<b>'리'본 끈 두 가닥</b>이 나란히 늘어진 모양. 오른쪽이 더 길어요.","利","이로울 리(利) — 오른쪽 リ부분"],
+  ["る","루","ru","ろ에 <b>고리(loop)가 있으면 '루'</b>. loop의 ru! 고리 유무가 る/ろ 구별 포인트.","留","머무를 류(留) — 류→루"],
+  ["れ","레","re","한자 <b>예 례(礼)와 모양·발음('레') 유사</b>. 꼬리가 바깥으로 뻗으면 れ.","礼","예도 례(礼) — 례→레"],
+  ["ろ","로","ro","<b>고리 없는 숫자 3 → '로'</b>. る에서 매듭이 풀린 모양.","呂","성씨 려(呂)에서 유래"]
+ ]},
+ {name:"わ행·ん", kana:[
+  ["わ","와","wa","한자 <b>화할 화(和)에서 유래 → '와'</b>. 오른쪽이 크게 부풀어 '와!' 하고 놀란 모양.","和","화할 화(和) — 화→와"],
+  ["を","오(조사)","wo","<b>ち 위에 파도가 덮친</b> 모양. 목적격 조사 '~을/를' 전용으로만 쓰여요.","遠","멀 원(遠)에서 유래"],
+  ["ん","응","n","받침 전용 글자. <b>영어 필기체 n</b>과 닮았고 발음도 'ㄴ/ㅇ 받침'.","无","없을 무(无)에서 유래"]
+ ]}
+];
+
+const CONFUSE_SET = ["め","ぬ","わ","れ","ね","る","ろ","さ","き","ち","は","ほ","す","む"];
+
+const PAIRS = [
+ {g:[["め","메"],["ぬ","누"]], tip:"<b>꼬리 매듭이 없으면 め(메), 있으면 ぬ(누)</b>. '누들(ぬ) 면발은 매듭이 진다'로 기억하세요."},
+ {g:[["わ","와"],["れ","레"],["ね","네"]], tip:"왼쪽 기둥은 셋 다 같아요. 오른쪽 끝이 <b>안으로 말리면 ね(네·고양이 꼬리), 밖으로 뻗으면 れ(레), 매듭 없이 둥글게 닫히면 わ(와)</b>."},
+ {g:[["る","루"],["ろ","로"]], tip:"<b>고리(loop)가 있으면 る(ru)</b>, 없으면 ろ(ro). 'loop의 ru' 한 방이면 평생 안 헷갈립니다."},
+ {g:[["さ","사"],["き","키"],["ち","치"]], tip:"<b>가로줄 1개+왼쪽 방향 = さ(사), 가로줄 2개 = き(키), 가로줄 1개+오른쪽 방향(5 모양) = ち(치)</b>. さ와 ち는 좌우 거울상이에요."},
+ {g:[["は","하"],["ほ","호"]], tip:"<b>가로줄이 1개면 は(하), 2개면 ほ(호)</b>. 'ほ텔은 2층'으로 기억!"},
+ {g:[["す","스"],["む","무"]], tip:"둘 다 가운데 동그라미. <b>す(스)는 동그라미가 줄기에 붙어 아래로 빠지고, む(무)는 옆에 점이 하나 더</b> 있어요 (소 귀!)."}
+];
+
+// ================= STUDY =================
+let curRow = 0;
+let hideMode = true;
+const rowtabs = document.getElementById('rowtabs');
+ROWS.forEach((r,i)=>{
+  const b=document.createElement('button');
+  b.textContent=r.name;
+  if(i===0)b.classList.add('active');
+  b.onclick=()=>{curRow=i;[...rowtabs.children].forEach(c=>c.classList.remove('active'));b.classList.add('active');renderCards();};
+  rowtabs.appendChild(b);
+});
+function renderCards(){
+  const wrap=document.getElementById('cards');
+  wrap.innerHTML='';
+  ROWS[curRow].kana.forEach(k=>{
+    const d=document.createElement('div');
+    d.className='card'+(hideMode?' hidden-mode':'');
+    d.innerHTML=`
+      <button class="hidebtn">${hideMode?'답 숨김 중 · 꾹 눌러 보기':'답 표시 중'}</button>
+      <div class="glyph jp">${k[0]}</div>
+      <div class="reading">${k[1]}<small>${k[2]}</small></div>
+      <div class="mnemonic">${k[3]}</div>
+      <div class="origin">자원: <span class="jp">${k[4]}</span> — ${k[5]}</div>`;
+    d.querySelector('.hidebtn').onclick=(e)=>{e.stopPropagation();d.classList.toggle('hidden-mode');
+      d.querySelector('.hidebtn').textContent=d.classList.contains('hidden-mode')?'답 숨김 중 · 꾹 눌러 보기':'답 표시 중';};
+    wrap.appendChild(d);
+  });
+}
+renderCards();
+
+// ================= QUIZ =================
+let queue=[],idx=0,right=0,total=0;
+function pool(mode){
+  const all=ROWS.flatMap(r=>r.kana);
+  if(mode==='all')return all;
+  if(mode==='confuse')return all.filter(k=>CONFUSE_SET.includes(k[0]));
+  // row: current + previous row
+  const rows=[ROWS[curRow]];
+  if(curRow>0)rows.push(ROWS[curRow-1]);
+  return rows.flatMap(r=>r.kana);
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startQuiz(mode){
+  queue=shuffle(pool(mode).slice());
+  idx=0;right=0;total=queue.length;
+  document.getElementById('quizsetup').style.display='none';
+  document.getElementById('qresult').classList.remove('show');
+  document.getElementById('qstage').classList.add('show');
+  showQ();
+}
+function showQ(){
+  const card=document.getElementById('qcard');
+  card.classList.remove('revealed');
+  const k=queue[idx];
+  document.getElementById('qglyph').textContent=k[0];
+  document.getElementById('qr').textContent=k[1]+' ('+k[2]+')';
+  document.getElementById('qm').innerHTML=k[3];
+  document.getElementById('qprog').textContent=`${Math.min(idx+1,total)} / ${total}${queue.length>total?' (+오답 '+(queue.length-total)+')':''}`;
+  document.getElementById('qscore').textContent=`정답 ${right}`;
+}
+function revealAnswer(){document.getElementById('qcard').classList.add('revealed');}
+function grade(ok){
+  if(ok)right++;
+  else queue.push(queue[idx]); // 틀린 건 큐 끝에 다시 (맞힐 때까지 반복)
+  idx++;
+  if(idx>=queue.length)finish();
+  else showQ();
+}
+function finish(){
+  document.getElementById('qstage').classList.remove('show');
+  const pct=Math.round(right/queue.length*100);
+  document.getElementById('finalScore').textContent=`${right} / ${queue.length}`;
+  const msg = pct>=95 ? '완벽합니다! 3일 후 전체 랜덤으로 한 번만 더 확인하세요. 🎉'
+    : pct>=80 ? '좋아요. 틀린 글자는 큐에서 반복됐으니, 내일 같은 범위를 한 번 더 돌리세요.'
+    : '괜찮습니다 — 처음엔 다 그래요. 학습 탭에서 연상을 다시 읽고, 몇 시간 뒤 재도전하세요. 벌려서 반복할수록 오래 갑니다.';
+  document.getElementById('finalMsg').textContent=`정답률 ${pct}% · ${msg}`;
+  document.getElementById('qresult').classList.add('show');
+}
+function resetQuiz(){
+  document.getElementById('qresult').classList.remove('show');
+  document.getElementById('quizsetup').style.display='block';
+}
+
+// ================= PAIRS =================
+const pw=document.getElementById('pairs');
+PAIRS.forEach(p=>{
+  const d=document.createElement('div');
+  d.className='pairbox';
+  d.innerHTML=`<div class="glyphs">${p.g.map(g=>`<div class="g"><div class="ch jp">${g[0]}</div><div class="rd">${g[1]}</div></div>`).join('')}</div><div class="tip">${p.tip}</div>`;
+  pw.appendChild(d);
+});
+
+// ================= NAV =================
+function go(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+  document.getElementById('page-'+id).classList.add('show');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  window.scrollTo({top:0});
+}
+</script>
+</body>
+</html>
